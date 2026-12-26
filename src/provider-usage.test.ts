@@ -647,7 +647,13 @@ providers: {}
   try {
     const malformed = join(dir, "state.vscdb");
     writeFileSync(malformed, "not sqlite");
-    const auth = readCursorAuthFromCandidates([malformed]);
+    // Pin CLI auth lookup to the empty temp dir so a real Cursor CLI login on the
+    // host cannot satisfy the fallback and mask the malformed-state error.
+    const auth = readCursorAuthFromCandidates([malformed], {
+      homeDir: dir,
+      platform: "linux",
+      env: {},
+    });
     assert(auth.dbPath === malformed && auth.error != null,
       "Cursor malformed local state is isolated without throwing");
     assert(cursorInstalled(false, auth), "Cursor IDE-only state counts as installed");
